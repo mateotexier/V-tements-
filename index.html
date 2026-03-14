@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#edf3ff" />
+  <title>Wardrobe AI — V5</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root{
+      --bg1:#edf3ff;
+      --bg2:#f6f2ff;
+      --bg3:#eefaf5;
+      --text:#162033;
+      --muted:#65728f;
+      --line:rgba(255,255,255,.52);
+      --glassA:rgba(255,255,255,.44);
+      --glassB:rgba(255,255,255,.22);
+      --blue:#4f66ff;
+      --blue2:#7f91ff;
+      --pink:#ff7fb7;
+      --green:#2fbe7a;
+      --shadow:0 24px 60px rgba(25,34,64,.12);
+      --radius-xl:34px;
+      --radius-lg:26px;
+      --radius-md:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(820px 520px at 0% 10%, rgba(84,123,255,.18), transparent 55%),
+        radial-gradient(920px 560px at 100% 0%, rgba(123,255,214,.16), transparent 55%),
+        radial-gradient(760px 500px at 50% 100%, rgba(255,184,219,.18), transparent 52%),
+        linear-gradient(180deg,var(--bg1),var(--bg2) 46%,var(--bg3));
+      background-attachment: fixed;
+    }
+    .orb{position:fixed;border-radius:50%;filter:blur(30px);opacity:.46;pointer-events:none;z-index:0}
+    .orb.a{width:270px;height:270px;left:-70px;top:90px;background:#bdd0ff}
+    .orb.b{width:320px;height:320px;right:-100px;top:160px;background:#c9ffe9}
+    .orb.c{width:300px;height:300px;left:40%;bottom:-140px;background:#ffd3e7}
+    .wrap{position:relative;z-index:1;width:min(1220px,calc(100% - 22px));margin:18px auto 34px}
+    .glass{
+      background:linear-gradient(180deg,var(--glassA),var(--glassB));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.68);
+      backdrop-filter:blur(20px) saturate(165%);
+      -webkit-backdrop-filter:blur(20px) saturate(165%);
+    }
+    .hero{
+      border-radius:38px;
+      padding:26px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:0;
+      background:linear-gradient(135deg, rgba(255,255,255,.22), transparent 40%, rgba(255,255,255,.12));
+      pointer-events:none;
+    }
+    h1{margin:0;font-size:clamp(38px,5.2vw,66px);line-height:.94;letter-spacing:-2px}
+    .subtitle{margin:12px 0 0;color:var(--muted);line-height:1.55;max-width:720px;font-size:15.5px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .chip{
+      padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.34);
+      border:1px solid rgba(255,255,255,.58);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+      color:#344161;font-size:13px
+    }
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stat{border-radius:24px;padding:18px;min-height:114px}
+    .stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+    .stat strong{font-size:30px;line-height:1;letter-spacing:-1.1px}
+    .section{border-radius:32px;padding:20px;margin-top:18px}
+    .section h2{margin:0 0 6px;font-size:22px;letter-spacing:-.6px}
+    .section-copy{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+    .head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .form-grid{display:grid;gap:12px}
+    .row-2,.row-3,.row-4{display:grid;gap:12px}
+    .row-2{grid-template-columns:1fr 1fr}
+    .row-3{grid-template-columns:1fr 1fr 1fr}
+    .row-4{grid-template-columns:1fr 1fr 1fr 1fr}
+    label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+    input,select,textarea{
+      width:100%;border:none;outline:none;border-radius:16px;padding:13px 14px;
+      background:rgba(255,255,255,.60);
+      color:var(--text);font:inherit;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 0 0 1px rgba(255,255,255,.46);
+    }
+    textarea{min-height:84px;resize:vertical}
+    input::placeholder, textarea::placeholder{color:#7b89a4}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+    button{
+      border:none;cursor:pointer;font:inherit;border-radius:16px;padding:12px 16px;
+      background:rgba(255,255,255,.56);color:var(--text);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 0 0 1px rgba(255,255,255,.44);
+      transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    button:hover{transform:translateY(-1px);box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.82)}
+    .primary{
+      background:linear-gradient(180deg,var(--blue2),var(--blue));
+      color:#fff;
+      box-shadow:0 16px 34px rgba(79,102,255,.26), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .pink{
+      background:linear-gradient(180deg,#ff93c4,var(--pink));
+      color:white;
+      box-shadow:0 16px 34px rgba(255,127,183,.22), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .tiny{padding:9px 12px;font-size:13px;border-radius:13px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .grow{flex:1;min-width:180px}
+    .stats-grid{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+    }
+    .metric{
+      border-radius:24px;padding:16px;min-height:120px
+    }
+    .metric .kicker{color:var(--muted);font-size:12px;margin-bottom:8px}
+    .metric .big{font-size:28px;font-weight:800;letter-spacing:-1px}
+    .metric .small{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.45}
+    .catalog{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px
+    }
+    .item{
+      border-radius:25px;overflow:hidden;background:rgba(255,255,255,.32);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.58),0 0 0 1px rgba(255,255,255,.36);
+      display:flex;flex-direction:column;min-height:420px
+    }
+    .media{
+      height:192px;background:linear-gradient(180deg, rgba(255,255,255,.56), rgba(255,255,255,.24));
+      display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative
+    }
+    .media img{width:100%;height:100%;object-fit:cover;display:block}
+    .fallback{
+      width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:58px;
+      background:
+        radial-gradient(circle at 28% 18%, rgba(255,255,255,.78), transparent 35%),
+        linear-gradient(180deg, rgba(255,255,255,.54), rgba(220,228,255,.44));
+    }
+    .favorite{
+      position:absolute;top:10px;right:10px;padding:8px 11px;border-radius:999px;
+      background:rgba(255,255,255,.66);box-shadow:0 8px 18px rgba(19,27,50,.08), inset 0 1px 0 rgba(255,255,255,.8);
+      font-size:13px
+    }
+    .item-body{padding:14px;display:grid;gap:8px;flex:1}
+    .topline{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .title{font-weight:700;line-height:1.14;letter-spacing:-.2px}
+    .price{font-weight:800;font-size:14px;white-space:nowrap}
+    .meta{color:var(--muted);font-size:12.8px;line-height:1.4}
+    .tags,.summary{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{
+      padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.52);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 0 0 1px rgba(255,255,255,.36);
+      color:#485675;font-size:12px
+    }
+    .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+    .card-actions .full{grid-column:1/-1}
+    .empty{
+      grid-column:1/-1;text-align:center;padding:34px 16px;border-radius:22px;color:var(--muted);
+      background:rgba(255,255,255,.24);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1px rgba(255,255,255,.30);
+    }
+    .builder{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+    }
+    .slot{
+      min-height:244px;border-radius:24px;padding:14px;
+      background:rgba(255,255,255,.34);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.56), 0 0 0 1px rgba(255,255,255,.34);
+      display:flex;flex-direction:column;justify-content:space-between
+    }
+    .slot .preview{
+      height:94px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.34);
+      display:flex;align-items:center;justify-content:center;font-size:40px;margin:10px 0
+    }
+    .slot .preview img{width:100%;height:100%;object-fit:cover;display:block}
+    .slot button{width:100%}
+    .helper{margin-top:12px;color:var(--muted);font-size:12.7px;line-height:1.45}
+    .footer{
+      margin-top:12px;color:var(--muted);font-size:13px;line-height:1.5
+    }
+    @media (max-width:1040px){
+      .hero{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .builder{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:760px){
+      .wrap{width:min(100% - 14px, 1220px)}
+      .row-2,.row-3,.row-4,.stats-grid{grid-template-columns:1fr}
+      .catalog{grid-template-columns:1fr 1fr}
+      .builder{grid-template-columns:1fr}
+      .hero,.section{padding:16px}
+      .stats{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+
+  <div class="wrap">
+    <section class="hero glass">
+      <div>
+        <h1>Wardrobe AI</h1>
+        <p class="subtitle">V5 plus luxe, plus complète, plus logique. Tu ajoutes tes pièces, tu vois directement tout ton dressing, tu peux créer une tenue automatiquement ou la composer toi-même, et tu as enfin des stats du type coût par port. Oui, là ça commence à devenir sérieux.</p>
+        <div class="chips">
+          <span class="chip">liquid glass</span>
+          <span class="chip">photos vêtements</span>
+          <span class="chip">dressing direct</span>
+          <span class="chip">tenue auto + manuelle</span>
+          <span class="chip">cost per wear</span>
+          <span class="chip">favoris</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat glass"><small>Pièces</small><strong id="statCount">0</strong></div>
+        <div class="stat glass"><small>Valeur totale</small><strong id="statValue">0€</strong></div>
+        <div class="stat glass"><small>Plus portée</small><strong id="statMost">—</strong></div>
+        <div class="stat glass"><small>Outfit actuel</small><strong id="statOutfit">aucun</strong></div>
+      </div>
+    </section>
+
+    <section class="section glass">
+      <div class="head">
+        <div>
+          <h2>Ajouter une pièce</h2>
+          <p class="section-copy">Tout ce que tu ajoutes ira directement dans le dressing juste en dessous. Donc pas besoin de naviguer partout, on a enfin arrêté le désordre.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="name">Nom</label>
+          <input id="name" placeholder="Ex. Pull col rond écru">
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label for="brand">Marque</label>
+            <input id="brand" placeholder="Zara / Sandro / COS">
+          </div>
+          <div>
+            <label for="price">Prix (€)</label>
+            <input id="price" type="number" min="0" step="1" placeholder="89">
+          </div>
+          <div>
+            <label for="material">Matière</label>
+            <input id="material" placeholder="100% coton">
+          </div>
+          <div>
+            <label for="wears">Nombre de ports</label>
+            <input id="wears" type="number" min="0" step="1" placeholder="0">
+          </div>
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label for="category">Catégorie</label>
+            <select id="category">
+              <option value="top">Haut</option>
+              <option value="bottom">Bas</option>
+              <option value="shoes">Chaussures</option>
+              <option value="outerwear">Veste</option>
+            </select>
+          </div>
+          <div>
+            <label for="vibe">Vibe</label>
+            <select id="vibe">
+              <option value="old money">old money</option>
+              <option value="quiet luxury">quiet luxury</option>
+              <option value="casual city">casual city</option>
+              <option value="minimal">minimal</option>
+            </select>
+          </div>
+          <div>
+            <label for="emoji">Emoji fallback</label>
+            <input id="emoji" placeholder="👕 / 👖 / 👟 / 🧥">
+          </div>
+          <div>
+            <label for="photo">Photo du vêtement</label>
+            <input id="photo" type="file" accept="image/*">
+          </div>
+        </div>
+
+        <div>
+          <label for="notes">Notes</label>
+          <textarea id="notes" placeholder="Ex. taille parfaite, très beau avec pantalon beige, matière qui bouloche un peu..."></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="addBtn">Ajouter au dressing</button>
+        <button id="seedBtn">Charger des exemples</button>
+        <button id="clearBtn">Tout supprimer</button>
+      </div>
+
+      <div class="helper">Les données restent stockées dans ton navigateur pour cette version. Donc c’est top pour tester et te faire un vrai mini site, mais pas encore une app synchronisée entre tous tes appareils.</div>
+    </section>
+
+    <section class="section glass">
+      <div class="head">
+        <div>
+          <h2>Mon dressing</h2>
+          <p class="section-copy">Tout est visible directement ici, avec recherche, filtres, favoris, coût par port et bouton pour envoyer une pièce dans la tenue.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="grow"><input id="search" placeholder="Rechercher une pièce, une marque, une matière…"></div>
+        <select id="filterCategory">
+          <option value="all">Toutes catégories</option>
+          <option value="top">Hauts</option>
+          <option value="bottom">Bas</option>
+          <option value="shoes">Chaussures</option>
+          <option value="outerwear">Vestes</option>
+        </select>
+        <select id="filterVibe">
+          <option value="all">Toutes vibes</option>
+          <option value="old money">old money</option>
+          <option value="quiet luxury">quiet luxury</option>
+          <option value="casual city">casual city</option>
+          <option value="minimal">minimal</option>
+        </select>
+        <select id="sortBy">
+          <option value="recent">Tri : plus récent</option>
+          <option value="priceDesc">Tri : prix décroissant</option>
+          <option value="priceAsc">Tri : prix croissant</option>
+          <option value="wearsDesc">Tri : plus porté</option>
+          <option value="costPerWearAsc">Tri : cost per wear</option>
+        </select>
+      </div>
+
+      <div id="catalog" class="catalog"></div>
+    </section>
+
+    <section class="section glass">
+      <div class="head">
+        <div>
+          <h2>Stats dressing</h2>
+          <p class="section-copy">Les petites stats utiles, parce que bon, avoir une garde-robe c’est bien, savoir ce que tu portes vraiment c’est mieux.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="metric glass">
+          <div class="kicker">Pièce la plus rentable</div>
+          <div class="big" id="metricBest">—</div>
+          <div class="small" id="metricBestSmall">—</div>
+        </div>
+        <div class="metric glass">
+          <div class="kicker">Pièce la moins portée</div>
+          <div class="big" id="metricLeast">—</div>
+          <div class="small" id="metricLeastSmall">—</div>
+        </div>
+        <div class="metric glass">
+          <div class="kicker">Favoris</div>
+          <div class="big" id="metricFav">0</div>
+          <div class="small" id="metricFavSmall">pièces enregistrées en favori</div>
+        </div>
+        <div class="metric glass">
+          <div class="kicker">Cost per wear moyen</div>
+          <div class="big" id="metricAvgCpw">0€</div>
+          <div class="small" id="metricAvgCpwSmall">sur les pièces déjà portées</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section glass">
+      <div class="head">
+        <div>
+          <h2>Créer une tenue</h2>
+          <p class="section-copy">Tu peux soit générer automatiquement une tenue selon une vibe, soit construire ton look manuellement en envoyant chaque pièce dans son slot.</p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary tiny" data-style="old money">Auto : Old money</button>
+        <button class="tiny" data-style="quiet luxury">Auto : Quiet luxury</button>
+        <button class="tiny" data-style="casual city">Auto : Casual city</button>
+        <button class="tiny" data-style="minimal">Auto : Minimal</button>
+        <button class="pink tiny" id="clearOutfitBtn">Vider la tenue</button>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div id="builder" class="builder"></div>
+      <div id="outfitSummary" class="summary" style="margin-top:14px"></div>
+
+      <div class="footer">Astuce : dans le dressing, clique sur “Mettre dans la tenue” pour construire un look manuellement. C’est plus précis que de laisser le site tout choisir, parce que bon, il essaie, mais il n’a pas ton sens du détail absolu.</div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wardrobe_ai_v5";
+    const defaultItems = [
+      {id: crypto.randomUUID(), name:"Pull col rond écru", brand:"Zara", price:59, material:"95% laine, 5% cachemire", category:"top", vibe:"quiet luxury", emoji:"🧶", wears:4, notes:"Très beau avec pantalon beige.", favorite:true, image:null, createdAt: Date.now()-800000},
+      {id: crypto.randomUUID(), name:"Chemise Oxford bleu ciel", brand:"Massimo Dutti", price:69, material:"100% coton", category:"top", vibe:"old money", emoji:"👔", wears:8, notes:"Classique impeccable.", favorite:false, image:null, createdAt: Date.now()-700000},
+      {id: crypto.randomUUID(), name:"Jean wide noir", brand:"H&M", price:39, material:"100% coton", category:"bottom", vibe:"casual city", emoji:"👖", wears:10, notes:"Très facile au quotidien.", favorite:false, image:null, createdAt: Date.now()-600000},
+      {id: crypto.randomUUID(), name:"Pantalon laine beige", brand:"Sandro", price:165, material:"70% laine, 30% polyamide", category:"bottom", vibe:"old money", emoji:"👖", wears:2, notes:"Super beau pour les looks plus habillés.", favorite:true, image:null, createdAt: Date.now()-500000},
+      {id: crypto.randomUUID(), name:"Sneakers blanches clean", brand:"Common Projects", price:350, material:"cuir", category:"shoes", vibe:"minimal", emoji:"👟", wears:7, notes:"Va avec tout.", favorite:true, image:null, createdAt: Date.now()-400000},
+      {id: crypto.randomUUID(), name:"Mocassins brun foncé", brand:"Sebago", price:180, material:"cuir", category:"shoes", vibe:"old money", emoji:"👞", wears:3, notes:"Parfaits avec pantalon beige.", favorite:false, image:null, createdAt: Date.now()-300000},
+      {id: crypto.randomUUID(), name:"Blazer croisé marine", brand:"COS", price:170, material:"laine mélangée", category:"outerwear", vibe:"quiet luxury", emoji:"🧥", wears:2, notes:"Structure très chic.", favorite:false, image:null, createdAt: Date.now()-200000},
+      {id: crypto.randomUUID(), name:"Veste suédine sable", brand:"Zara", price:99, material:"suédine", category:"outerwear", vibe:"casual city", emoji:"🧥", wears:1, notes:"Très sympa mi-saison.", favorite:false, image:null, createdAt: Date.now()-100000}
+    ];
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentOutfit = {style:null, slots:{top:null,bottom:null,shoes:null,outerwear:null}};
+
+    const $ = (id) => document.getElementById(id);
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatPrice(n){
+      return `${Number(n || 0).toLocaleString("fr-FR", {maximumFractionDigits: 2})}€`;
+    }
+
+    function catLabel(cat){
+      return {top:"haut", bottom:"bas", shoes:"chaussures", outerwear:"veste"}[cat] || cat;
+    }
+
+    function emojiFor(cat){
+      return cat === "top" ? "👕" : cat === "bottom" ? "👖" : cat === "shoes" ? "👟" : "🧥";
+    }
+
+    function cpw(item){
+      if(!item || !item.wears || item.wears <= 0) return Number(item.price || 0);
+      return Number(item.price || 0) / Number(item.wears || 1);
+    }
+
+    function esc(str){
+      return String(str || "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function media(item){
+      if(item.image){
+        return `<div class="media"><img src="${item.image}" alt="${esc(item.name)}"></div>`;
+      }
+      return `<div class="media"><div class="fallback">${item.emoji || emojiFor(item.category)}</div></div>`;
+    }
+
+    function getFilteredItems(){
+      const q = $("search").value.trim().toLowerCase();
+      const cat = $("filterCategory").value;
+      const vibe = $("filterVibe").value;
+      const sortBy = $("sortBy").value;
+
+      let filtered = items.filter(item => {
+        const bag = [item.name, item.brand, item.material, item.vibe, item.category, item.notes].join(" ").toLowerCase();
+        return (!q || bag.includes(q))
+          && (cat === "all" || item.category === cat)
+          && (vibe === "all" || item.vibe === vibe);
+      });
+
+      filtered.sort((a,b) => {
+        if(sortBy === "priceDesc") return (b.price||0) - (a.price||0);
+        if(sortBy === "priceAsc") return (a.price||0) - (b.price||0);
+        if(sortBy === "wearsDesc") return (b.wears||0) - (a.wears||0);
+        if(sortBy === "costPerWearAsc") return cpw(a) - cpw(b);
+        return (b.createdAt||0) - (a.createdAt||0);
+      });
+
+      return filtered;
+    }
+
+    function renderTopStats(){
+      $("statCount").textContent = items.length;
+      $("statValue").textContent = formatPrice(items.reduce((s,i)=>s+(Number(i.price)||0),0));
+      const most = [...items].sort((a,b)=>(b.wears||0)-(a.wears||0))[0];
+      $("statMost").textContent = most ? `${most.name} (${most.wears}x)` : "—";
+      $("statOutfit").textContent = currentOutfit.style || "manuel";
+      if(!Object.values(currentOutfit.slots).some(Boolean)) $("statOutfit").textContent = "aucun";
+    }
+
+    function renderStatsSection(){
+      const best = items.filter(i => (i.wears||0) > 0).sort((a,b)=>cpw(a)-cpw(b))[0];
+      $("metricBest").textContent = best ? best.name : "—";
+      $("metricBestSmall").textContent = best ? `${formatPrice(cpw(best))} / port` : "Ajoute quelques pièces";
+
+      const least = [...items].sort((a,b)=>(a.wears||0)-(b.wears||0))[0];
+      $("metricLeast").textContent = least ? least.name : "—";
+      $("metricLeastSmall").textContent = least ? `${least.wears || 0} port · ${formatPrice(least.price)}` : "—";
+
+      const favCount = items.filter(i => i.favorite).length;
+      $("metricFav").textContent = favCount;
+      $("metricFavSmall").textContent = favCount ? "pièces marquées en favori" : "aucune pièce favorite";
+
+      const worn = items.filter(i => (i.wears||0) > 0);
+      const avg = worn.length ? worn.reduce((s,i)=>s+cpw(i),0) / worn.length : 0;
+      $("metricAvgCpw").textContent = formatPrice(avg);
+      $("metricAvgCpwSmall").textContent = worn.length ? "sur les pièces déjà portées" : "ajoute des ports pour voir ça";
+    }
+
+    function renderCatalog(){
+      const catalog = $("catalog");
+      const filtered = getFilteredItems();
+
+      if(!filtered.length){
+        catalog.innerHTML = `<div class="empty">Aucune pièce trouvée. Là, ton filtre a décidé d’être pénible.</div>`;
+        return;
+      }
+
+      catalog.innerHTML = filtered.map(item => `
+        <article class="item">
+          ${media(item)}
+          <div class="favorite">${item.favorite ? "★ favori" : "☆ normal"}</div>
+          <div class="item-body">
+            <div class="topline">
+              <div class="title">${esc(item.name)}</div>
+              <div class="price">${formatPrice(item.price)}</div>
+            </div>
+            <div class="meta">${esc(item.brand)} · ${esc(item.material || "matière non précisée")}</div>
+            <div class="tags">
+              <span class="tag">${catLabel(item.category)}</span>
+              <span class="tag">${esc(item.vibe)}</span>
+              <span class="tag">porté ${item.wears || 0}x</span>
+              <span class="tag">cpw ${formatPrice(cpw(item))}</span>
+            </div>
+            ${item.notes ? `<div class="meta">${esc(item.notes)}</div>` : `<div class="meta">—</div>`}
+            <div class="card-actions">
+              <button class="tiny" onclick="incrementWear('${item.id}')">Porté aujourd’hui</button>
+              <button class="tiny" onclick="toggleFavorite('${item.id}')">${item.favorite ? "Retirer favori" : "Mettre favori"}</button>
+              <button class="tiny full" onclick="addToOutfit('${item.id}')">Mettre dans la tenue</button>
+              <button class="tiny full" onclick="removeItem('${item.id}')">Supprimer</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderBuilder(){
+      const builder = $("builder");
+      const slots = ["top","bottom","shoes","outerwear"];
+      builder.innerHTML = slots.map(slot => {
+        const item = currentOutfit.slots[slot];
+        if(!item){
+          return `
+            <div class="slot">
+              <strong>${catLabel(slot)}</strong>
+              <div class="preview">—</div>
+              <div class="meta">aucune pièce sélectionnée</div>
+              <button class="tiny" onclick="clearSlot('${slot}')">Vider ce slot</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="slot">
+            <strong>${catLabel(slot)}</strong>
+            <div class="preview">
+              ${item.image ? `<img src="${item.image}" alt="${esc(item.name)}">` : (item.emoji || emojiFor(item.category))}
+            </div>
+            <div>
+              <div class="title">${esc(item.name)}</div>
+              <div class="meta">${esc(item.brand)} · ${formatPrice(item.price)}</div>
+            </div>
+            <button class="tiny" onclick="clearSlot('${slot}')">Retirer</button>
+          </div>
+        `;
+      }).join("");
+
+      const selected = Object.values(currentOutfit.slots).filter(Boolean);
+      const total = selected.reduce((s,i)=>s+(Number(i.price)||0),0);
+      $("outfitSummary").innerHTML = selected.length ? `
+        <span class="tag">mode : ${esc(currentOutfit.style || "manuel")}</span>
+        <span class="tag">pièces : ${selected.length}</span>
+        <span class="tag">prix total : ${formatPrice(total)}</span>
+      ` : "";
+    }
+
+    function renderAll(){
+      renderTopStats();
+      renderStatsSection();
+      renderCatalog();
+      renderBuilder();
+    }
+
+    function clearForm(){
+      ["name","brand","price","material","wears","emoji","photo","notes"].forEach(id => $(id).value = "");
+      $("category").value = "top";
+      $("vibe").value = "old money";
+    }
+
+    function addItemFromData(imageData){
+      const name = $("name").value.trim();
+      const brand = $("brand").value.trim();
+      const price = Number($("price").value || 0);
+      const material = $("material").value.trim();
+      const wears = Number($("wears").value || 0);
+      const category = $("category").value;
+      const vibe = $("vibe").value;
+      const emoji = $("emoji").value.trim() || emojiFor(category);
+      const notes = $("notes").value.trim();
+
+      if(!name || !brand){
+        alert("Mets au moins un nom et une marque.");
+        return;
+      }
+
+      items.unshift({
+        id: crypto.randomUUID(),
+        name, brand, price, material, wears, category, vibe, emoji, notes,
+        favorite:false,
+        image:imageData || null,
+        createdAt: Date.now()
+      });
+
+      save();
+      clearForm();
+      renderAll();
+      $("catalog").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    function addItem(){
+      const file = $("photo").files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = () => addItemFromData(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        addItemFromData(null);
+      }
+    }
+
+    function incrementWear(id){
+      items = items.map(item => item.id === id ? {...item, wears:(item.wears||0)+1} : item);
+      for(const key of Object.keys(currentOutfit.slots)){
+        if(currentOutfit.slots[key] && currentOutfit.slots[key].id === id){
+          currentOutfit.slots[key] = {...currentOutfit.slots[key], wears:(currentOutfit.slots[key].wears||0)+1};
+        }
+      }
+      save();
+      renderAll();
+    }
+
+    function toggleFavorite(id){
+      items = items.map(item => item.id === id ? {...item, favorite:!item.favorite} : item);
+      for(const key of Object.keys(currentOutfit.slots)){
+        if(currentOutfit.slots[key] && currentOutfit.slots[key].id === id){
+          const found = items.find(i => i.id === id);
+          currentOutfit.slots[key] = found || null;
+        }
+      }
+      save();
+      renderAll();
+    }
+
+    function addToOutfit(id){
+      const item = items.find(i => i.id === id);
+      if(!item) return;
+      currentOutfit.style = currentOutfit.style || "manuel";
+      currentOutfit.slots[item.category] = item;
+      renderAll();
+      $("builder").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    function clearSlot(slot){
+      currentOutfit.slots[slot] = null;
+      if(!Object.values(currentOutfit.slots).some(Boolean)) currentOutfit.style = null;
+      renderAll();
+    }
+
+    function clearOutfit(){
+      currentOutfit = {style:null, slots:{top:null,bottom:null,shoes:null,outerwear:null}};
+      renderAll();
+    }
+
+    function removeItem(id){
+      items = items.filter(item => item.id !== id);
+      for(const key of Object.keys(currentOutfit.slots)){
+        if(currentOutfit.slots[key] && currentOutfit.slots[key].id === id){
+          currentOutfit.slots[key] = null;
+        }
+      }
+      if(!Object.values(currentOutfit.slots).some(Boolean)) currentOutfit.style = null;
+      save();
+      renderAll();
+    }
+
+    function loadExamples(){
+      items = [...defaultItems];
+      clearOutfit();
+      save();
+      renderAll();
+    }
+
+    function clearAll(){
+      items = [];
+      clearOutfit();
+      save();
+      renderAll();
+    }
+
+    function generateOutfit(style){
+      const preferred = items.filter(i => i.vibe === style);
+      const pool = preferred.length >= 3 ? preferred : items;
+
+      const pick = (cat) => {
+        const exact = pool.filter(i => i.category === cat);
+        const fallback = items.filter(i => i.category === cat);
+        const source = exact.length ? exact : fallback;
+        if(!source.length) return null;
+        return [...source].sort((a,b) => (a.wears||0) - (b.wears||0) || cpw(a) - cpw(b))[0];
+      };
+
+      currentOutfit = {
+        style,
+        slots: {
+          top: pick("top"),
+          bottom: pick("bottom"),
+          shoes: pick("shoes"),
+          outerwear: pick("outerwear")
+        }
+      };
+      renderAll();
+      $("builder").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    $("addBtn").addEventListener("click", addItem);
+    $("seedBtn").addEventListener("click", loadExamples);
+    $("clearBtn").addEventListener("click", clearAll);
+    $("clearOutfitBtn").addEventListener("click", clearOutfit);
+    $("search").addEventListener("input", renderCatalog);
+    $("filterCategory").addEventListener("change", renderCatalog);
+    $("filterVibe").addEventListener("change", renderCatalog);
+    $("sortBy").addEventListener("change", renderCatalog);
+
+    document.querySelectorAll("[data-style]").forEach(btn => {
+      btn.addEventListener("click", () => generateOutfit(btn.dataset.style));
+    });
+
+    renderAll();
+
+    window.incrementWear = incrementWear;
+    window.toggleFavorite = toggleFavorite;
+    window.addToOutfit = addToOutfit;
+    window.removeItem = removeItem;
+    window.clearSlot = clearSlot;
+  </script>
+</body>
+</html>
